@@ -23,6 +23,9 @@ const U = 'http://localhost:8124/app/', check = (l, c) => { console.log(c ? 'PAS
   await set('plate', '12345678'); await ow.locator('[data-k=plate]').blur(); const p8 = await val('plate');
   await set('plate', ''); await ow.tap('#inputs [data-k=plate]'); await ow.keyboard.type('12'); await ow.tap('.dash'); await ow.keyboard.type('3456'); await ow.locator('[data-k=plate]').scrollIntoViewIfNeeded(); await ow.screenshot({ path: S + 'plate.png' }); await ow.locator('[data-k=plate]').blur();
   check('plate dashes: auto and by button', p7 === '12-345-67' && p8 === '123-45-678' && await val('plate') === '12-3456'); await set('plate', '000-00-000');
+  await set('km', ''); await ow.tap('#inputs [data-k=km]'); await ow.keyboard.type('125000'); const k6 = await val('km'); await ow.evaluate(() => document.activeElement.setSelectionRange(1, 1)); await ow.keyboard.type('9'); const pos = await ow.evaluate(() => document.activeElement.selectionStart);
+  if (pos !== 3) console.log('km', k6, await val('km'), pos);
+  check('km commas while typing, cursor stays', k6 === '125,000' && await val('km') === '1,925,000' && pos === 3); await set('km', '84500');
   await ow.locator('[data-k=price]').blur(); check('auto words/total/transfer', await val('words') === 'שישים ושניים אלף וחמש מאות שקלים חדשים' && await val('total') === '62,750' && await val('transferTo') === 'דנה כהן');
   await ow.tap('#make'); check('no iphone zoom: contract fields', await small(ow) === 0); check('empty fields warned', (await ow.textContent('#fillMsg')).includes('מקדמה')); await set('advance', '5000'); await ow.tap('#make'); await ow.waitForSelector('h1:text("החוזה מוכן")');
   const one = linkIn(await ow.locator('#ready a').first().getAttribute('href'));

@@ -38,6 +38,7 @@ function field(f, value) {
   if (f.hint) i.placeholder = f.hint;
   if (value) i.value = value;
   lab.append(i);
+  if (t === 'money' || f.k === 'km') i.addEventListener('input', function () { liveCommas(i); });
   if (t === 'plate') { // במקלדת הספרות של אייפון אין מקף
     var dash = act('–', function () { i.focus(); i.setRangeText('-', i.selectionStart, i.selectionEnd, 'end'); i.dispatchEvent(new Event('input')); }, 'dash');
     dash.setAttribute('aria-label', 'הוספת מקף'); dash.addEventListener('pointerdown', function (e) { e.preventDefault(); }); // משאיר את המקלדת פתוחה
@@ -45,6 +46,13 @@ function field(f, value) {
     i.dir = 'ltr'; var wrap = el('span', 'with'); i.replaceWith(wrap); wrap.append(i, dash);
   }
   return lab;
+}
+/** פסיקים תוך כדי הקלדה, בלי להקפיץ את הסמן */
+function liveCommas(i) {
+  var after = i.value.slice(i.selectionEnd).replace(/\D/g, '').length, v = commas(i.value), at = v.length;
+  if (v === i.value) return;
+  while (after && at) if (/\d/.test(v[--at])) after--;
+  i.value = v; i.setSelectionRange(at, at);
 }
 var cur = '', memory = {}, batch = null, warned = false;
 Object.keys(FORMS).forEach(function (k) {
@@ -59,7 +67,6 @@ function openFill(k) {
       var v = memory[f.k] || (!f.now ? '' : f.type === 'time' ? two(now.getHours()) + ':' + two(now.getMinutes()) : now.getFullYear() + '-' + two(now.getMonth() + 1) + '-' + two(now.getDate()));
       var lab = field(f, v), i = lab.querySelector('input,textarea'); box.append(lab);
       i.addEventListener('input', function () { i.dataset.mine = i.value ? '1' : ''; warned = false; $('make').textContent = 'הכנת החוזה לשליחה'; auto(f.k); });
-      if (f.type === 'money' || f.k === 'km') i.addEventListener('blur', function () { i.value = commas(i.value); });
     });
   });
   if (memory.price) auto('price'); if (memory.buyer) auto('buyer');
