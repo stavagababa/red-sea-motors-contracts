@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self';worker-src 'self' blob:;style-src 'self' 'unsafe-inline';img-src 'self' data: blob:;font-src 'self' data: blob:;connect-src 'self' data:;manifest-src 'self';form-action 'none';base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<title>Red Sea Motors – חוזים</title>
+<meta property="og:title" content="Red Sea Motors – מסמך לחתימה">
+<meta property="og:description" content="לקריאה ולחתימה מהטלפון, בלי להתקין כלום.">
+<meta property="og:image" content="https://stavagababa.github.io/red-sea-motors-contracts/icon-512.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="חוזי רכב">
+<meta name="theme-color" content="#0f5937">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header><span class="brand"><bdi>Red Sea Motors</bdi></span><button id="back" hidden>חזרה</button><button id="gear" hidden>הגדרות</button></header>
+<main>
+<section id="home" hidden><h1>איזה חוזה להכין?</h1><div id="picks"></div>
+  <h2>החוזים שלי</h2><div id="list"></div>
+  <h2>הלקוח החזיר חתימה?</h2><p class="soft">לחצו על הקישור שהלקוח שלח לכם בוואטסאפ. אם הוא נפתח בדפדפן ולא כאן, הדביקו את ההודעה:</p>
+  <label class="f"><span class="sr">ההודעה מהלקוח</span><textarea id="paste" rows="2" placeholder="הדבקת ההודעה מהלקוח"></textarea></label><p class="msg" id="pasteMsg" role="alert"></p><button id="pasteGo">קליטת החתימה</button></section>
+<section id="fill" hidden><h1 id="fillH"></h1><form id="form" novalidate><div id="inputs"></div><p class="msg" id="fillMsg" role="alert"></p><button class="primary big" id="make">הכנת החוזה לשליחה</button></form></section>
+<section id="ready" hidden><h1 id="readyH"></h1><p id="readyP"></p><div id="readyActs"></div></section>
+<section id="settings" hidden><h1>הפרטים שלך</h1><p class="soft">נכנסים לחוזים שלך. נשמרים רק במכשיר הזה, ולא עולים לאתר.</p><form id="setForm" novalidate><div id="setInputs"></div>
+  <h2>החתימה שלך כמוכר</h2><div id="ownSig"></div><button type="button" id="sigBtn"></button><p class="msg" id="setMsg" role="alert"></p><button class="primary big">שמירה</button></form></section>
+<section id="doc" hidden><h1 id="docH"></h1><p id="docP"></p><div id="docActs"></div><div id="docPages"></div></section>
+<section id="sign" hidden><p id="hello"></p><div id="pages"></div><div class="bar"><button id="next" class="primary"></button></div></section>
+<section id="state" class="center" hidden><h1 id="stH"></h1><p id="stP"></p><div id="stActs"></div></section>
+</main>
+<dialog id="padDlg" aria-labelledby="padH"><h2 id="padH">חתמו כאן עם האצבע</h2><canvas id="pad"></canvas><p class="msg" id="padMsg" role="alert"></p>
+<div class="acts"><button id="padOk" class="primary">זו החתימה שלי</button><button id="padClear">ניקוי</button><button id="padX">סגירה</button></div></dialog>
+<dialog id="endDlg" aria-labelledby="endH"><h2 id="endH">אישור ושליחה</h2>
+<label class="f">שם מלא<input type="text" id="name" maxlength="80" autocomplete="name"></label>
+<label class="ok"><input type="checkbox" id="ok"><span>קראתי את המסמכים ואני מסכים/ה לחתום עליהם דיגיטלית.</span></label>
+<p class="soft">ייפתח וואטסאפ עם הודעה מוכנה. לחצו שם על כפתור השליחה כדי שהחתימה תגיע לסוכנות.</p>
+<p class="msg" id="endMsg" role="alert"></p>
+<div class="acts"><button id="send" class="primary">שליחה בוואטסאפ</button><button id="endX">חזרה</button></div></dialog>
+<script src="lib/fflate.js"></script><script src="lib/pdf-lib.js"></script><script src="lib/pdf.js"></script>
+<script src="contracts.js"></script><script src="forms.js"></script><script src="link.js"></script><script src="pdf.js"></script><script src="app.js"></script>
+</body></html>
