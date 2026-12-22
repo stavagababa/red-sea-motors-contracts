@@ -2,7 +2,7 @@
 //   #c= חוזה לחתימה   #r= חתימה שחזרה מהלקוח   #s= הגדרות הסוכנות
 // סדר KEYS ותוכן DICT הם חלק מהפורמט. שינוי בהם שובר קישורים שכבר נשלחו: מוסיפים רק בסוף KEYS.
 var KEYS = ['date', 'plate', 'model', 'road', 'km', 'owners', 'origin', 'buyer', 'buyerId', 'address', 'phone', 'price', 'words', 'total', 'advance', 'transferTo', 'fromDate', 'fromTime',
-  'condition', 'checkDate', 'holder', 'holderId', 'leasing', 'leasingId', 'oPhone', 'oName', 'oId', 'oBiz', 'oHome', 'oBank', 'oBranch', 'oAcc'];
+  'condition', 'checkDate', 'holder', 'holderId', 'leasing', 'leasingId', 'oPhone', 'oName', 'oId', 'oBiz', 'oHome', 'oBank', 'oBranch', 'oAcc', 'fee'];
 var DICT = 'פרטי השכרה ליסינג אוטומט ידני היברידי יונדאי קיה טויוטה מאזדה סקודה סוזוקי ניסאן רחוב שדרות דירה אילת תקין שריטה בפגוש אחורי קדמי דלת צמיגים מזגן מנוע גיר ללא ליקויים מאה ומאתיים אלפים עשרים ושלושים וארבעים וחמישים ושישים ושבעים ושמונים ותשעים אחד עשר שניים שלושה ארבעה חמישה שישה שבעה שמונה תשעה אלף וחמש מאות שקלים חדשים ₪\u001f250,000 ₪\u001f/12/2026\u001f/01/2027\u001f05';
 var SEP = '\u001f';
 
@@ -18,13 +18,13 @@ function unzip(s) {
 function clean(s, max) { return String(s || '').replace(/[\u0000-\u001f\u200e\u200f\u202a-\u202e\u2066-\u2069]+/g, ' ').trim().slice(0, max || 120); }
 function isSig(s) { return /^[\w-]{12,8000}$/.test(s); }
 
-/** חוזה: {i מזהה, t זמן, d מסמכים, f פרטים, s חתימת המוכר} */
-function packText(p) { return [1, p.i, p.t.toString(36), p.d.map(function (k) { return k[0]; }).join(''), p.s || ''].concat(KEYS.map(function (k) { return p.f[k] || ''; })).join(SEP).replace(/\u001f+$/, ''); }
+/** חוזה: {v גרסה, i מזהה, t זמן, d מסמכים, f פרטים, s חתימת המוכר} */
+function packText(p) { return [p.v || 2, p.i, p.t.toString(36), p.d.map(function (k) { return k[0]; }).join(''), p.s || ''].concat(KEYS.map(function (k) { return p.f[k] || ''; })).join(SEP).replace(/\u001f+$/, ''); }
 function parseText(txt) {
   var a = txt.split(SEP), f = {};
-  if (a[0] !== '1' || !/^[a-z0-9]{8,12}$/.test(a[1]) || !/^(s|d|sd|ds)$/.test(a[3] || '')) throw new Error('bad link');
+  if (!/^[12]$/.test(a[0]) || !/^[a-z0-9]{8,12}$/.test(a[1]) || !/^(s|d|sd|ds)$/.test(a[3] || '')) throw new Error('bad link');
   KEYS.forEach(function (k, i) { var v = clean(a[5 + i], k === 'condition' ? 400 : 120); if (v) f[k] = v; });
-  return { i: a[1], t: parseInt(a[2], 36) || 0, d: a[3].split('').map(function (c) { return c === 's' ? 'sale' : 'disclosure'; }), s: isSig(a[4] || '') ? a[4] : '', f: f };
+  return { v: Number(a[0]), i: a[1], t: parseInt(a[2], 36) || 0, d: a[3].split('').map(function (c) { return c === 's' ? 'sale' : 'disclosure'; }), s: isSig(a[4] || '') ? a[4] : '', f: f };
 }
 /** החתימה שחוזרת: {n שם החותם, t זמן, u מכשיר, g חתימה} יחד עם החוזה המלא */
 function packReturn(p, r) { return zip([r.n, r.t.toString(36), r.u, r.g].join(SEP) + '\u001e' + packText(p)); }

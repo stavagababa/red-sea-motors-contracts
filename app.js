@@ -69,13 +69,15 @@ function openFill(k) {
       i.addEventListener('input', function () { i.dataset.mine = i.value ? '1' : ''; warned = false; $('make').textContent = 'הכנת החוזה לשליחה'; auto(f.k); });
     });
   });
-  if (memory.price) auto('price');
+  if (memory.price) auto('price'); if (memory.buyer) auto('buyer');
   view('fill');
 }
 /** ממלא לבד מה שנגזר מפרט אחר, כל עוד לא שינו אותו ידנית */
 function auto(k) {
   function set(t, v) { var i = inp(t); if (i && !i.dataset.mine) i.value = v; }
-  if (k === 'price') { var n = digits(inp('price').value); set('words', n ? words(n) + ' שקלים חדשים' : ''); }
+  if (k === 'price' || k === 'fee') { var n = digits(inp('price').value); set('words', n ? words(n) + ' שקלים חדשים' : '');
+    set('total', n ? commas(String(n + (inp('fee') ? digits(inp('fee').value) : 0))) : ''); }
+  if (k === 'buyer') set('transferTo', inp('buyer').value);
 }
 $('form').addEventListener('submit', function (e) {
   e.preventDefault();

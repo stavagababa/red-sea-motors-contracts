@@ -8,7 +8,7 @@ var FORMS = {
     ['הקונה', [
       { k: 'buyer', label: 'שם הקונה' }, { k: 'buyerId', label: 'ת"ז', type: 'num' }, { k: 'address', label: 'כתובת' }, { k: 'phone', label: 'טלפון לוואטסאפ', type: 'tel', opt: 1 }]],
     ['התשלום', [
-      { k: 'price', label: 'סכום הרכב בש"ח', type: 'money' }, { k: 'words', label: 'ובמילים' }, { k: 'total', label: 'סה"כ כולל 250 ₪ אגרת העברה', type: 'money' }, { k: 'advance', label: 'מקדמה בש"ח', type: 'money' }]],
+      { k: 'price', label: 'סכום הרכב בש"ח', type: 'money' }, { k: 'words', label: 'ובמילים' }, { k: 'fee', label: 'העברת בעלות בש"ח (ריק = על חשבון הסוכנות)', type: 'money', opt: 1 }, { k: 'total', label: 'סה"כ ישלם הקונה', type: 'money' }, { k: 'advance', label: 'מקדמה בש"ח', type: 'money' }]],
     ['העברה והצהרה', [
       { k: 'transferTo', label: 'הבעלות תעבור על שם' }, { k: 'fromDate', label: 'אחריות הקונה מתאריך', type: 'date', now: 1 }, { k: 'fromTime', label: 'שעה', type: 'time', now: 1 }]]
   ] },

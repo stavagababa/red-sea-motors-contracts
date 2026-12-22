@@ -94,6 +94,7 @@ async function makePdf(k, p, r) {
   var doc = await PDFLib.PDFDocument.load(b64ToBytes(CONTRACTS[k].pdf)), pages = doc.getPages();
   CONTRACTS[k].fields.forEach(function (f) {
     var v = f.k && p.f[f.k];
+    if (f.k === 'fee' && p.v === 1) v = '250 ₪'; // בחוזים מגרסה 1 הסכום היה חלק מהנוסח
     if (v) (f.multi ? fillBlock_ : fillText_)(pages[f.p], v, f);
     var g = f.s === 'owner' ? p.s : f.s === 'client' && r ? r.g : '';
     if (g) drawSig_(pages[f.p], g, f);

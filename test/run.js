@@ -26,8 +26,9 @@ const U = 'http://localhost:8124/app/', check = (l, c) => { console.log(c ? 'PAS
   await set('km', ''); await ow.tap('#inputs [data-k=km]'); await ow.keyboard.type('125000'); const k6 = await val('km'); await ow.evaluate(() => document.activeElement.setSelectionRange(1, 1)); await ow.keyboard.type('9'); const pos = await ow.evaluate(() => document.activeElement.selectionStart);
   if (pos !== 3) console.log('km', k6, await val('km'), pos);
   check('km commas while typing, cursor stays', k6 === '125,000' && await val('km') === '1,925,000' && pos === 3); await set('km', '84500');
-  await ow.locator('[data-k=price]').blur(); check('words automatic, transfer fields left empty', await val('words') === 'שישים ושניים אלף וחמש מאות שקלים חדשים' && await val('total') === '' && await val('transferTo') === '');
-  await ow.tap('#make'); check('no iphone zoom: contract fields', await small(ow) === 0); check('empty fields warned', (await ow.textContent('#fillMsg')).includes('מקדמה')); await set('advance', '5000'); await set('total', '62750'); await set('transferTo', 'דנה כהן'); await ow.tap('#make'); await ow.waitForSelector('h1:text("החוזה מוכן")');
+  await ow.locator('[data-k=price]').blur(); check('no fee: total is the price, transfer name filled', await val('words') === 'שישים ושניים אלף וחמש מאות שקלים חדשים' && await val('fee') === '' && await val('total') === '62,500' && await val('transferTo') === 'דנה כהן');
+  await set('fee', '250'); check('fee added to total', await val('total') === '62,750'); await set('fee', '');
+  await ow.tap('#make'); check('no iphone zoom: contract fields', await small(ow) === 0); check('empty fields warned', (await ow.textContent('#fillMsg')).includes('מקדמה')); check('empty fee not flagged', !(await ow.textContent('#fillMsg')).includes('העברת בעלות')); await set('advance', '5000'); await ow.tap('#make'); await ow.waitForSelector('h1:text("החוזה מוכן")');
   const one = linkIn(await ow.locator('#ready a').first().getAttribute('href'));
   await ow.tap('button:text("הוספת טופס")'); check('details carried over', await val('buyer') === 'דנה כהן' && await val('price') === '62,500');
   await set('condition', 'שריטה בפגוש אחורי\nמזגן תקין\nצמיגים קדמיים שחוקים כ-60%, מומלץ להחליף'); await set('checkDate', '2026-12-20'); await ow.tap('#make'); await ow.waitForSelector('h1:text("שני החוזים מוכנים")'); await ow.screenshot({ path: S + 'o3.png' });
@@ -49,6 +50,12 @@ const U = 'http://localhost:8124/app/', check = (l, c) => { console.log(c ? 'PAS
   const forged = await ow.evaluate(b => { const g = parseReturn(b.split('#r=')[1]); g.p.f.price = '1 ₪'; return packReturn(g.p, g.r); }, back);
   await ow.evaluate(() => { recs[0].r = null; delete recs[0].r; saveRecs(); }); await ow.goto(U + '#r=' + forged); await ow.waitForSelector('#docP.bad'); await ow.tap('#back'); check('changed details flagged and not marked signed', await ow.locator('.st.signed').count() === 0);
   await ow.fill('#paste', 'חתמתי:\n' + back); await ow.tap('#pasteGo'); await ow.waitForSelector('#docP:text("זהים")'); check('paste import', true);
+  const cmp = await ow.evaluate(async () => {
+    const mk = v => ({ v, i: 'abcdefgh12', t: 1, d: ['sale'], s: '', f: { buyer: 'א', price: '62,500 ₪', total: '62,750 ₪' } }), b64 = async p => { const b = await makePdf('sale', p); let s = ''; b.forEach(x => s += String.fromCharCode(x)); return btoa(s); };
+    const old = mk(1), f = mk(2); f.f.fee = '250 ₪';
+    return { round: packText(parseText(packText(old))) === packText(old), old: await b64(old), fee: await b64(f), none: await b64(mk(2)) };
+  }); for (const k of ['old', 'fee', 'none']) fs.writeFileSync(S + `fee-${k}.pdf`, Buffer.from(cmp[k], 'base64'));
+  check('links sent before still say 250', cmp.round);
   const ot = await phone(); await ot.goto(back); await ot.waitForSelector('#docPages canvas'); check('opens on another device', true);
   await ot.goto('about:blank'); await ot.goto(url.slice(0, -40)); await ot.waitForSelector('h1:text("הקישור לא שלם")'); check('cut link explained', true);
   check('nothing private reaches the server', !seen.some(u => /#|\?(?!v=\d+$)|%D7/.test(u)));
