@@ -55,3 +55,4 @@ textarea{font:inherit;width:100%;border:1px solid #b9c0bd;border-radius:8px;padd
 dialog h2{margin-top:0}
 /* אייפון מגדיל את הדף כשנכנסים לשדה שהטקסט בו קטן מ-16px */
 input,textarea,select{font-size:16px!important}
+.with{display:flex;gap:8px;align-items:center;margin-top:4px}label.f .with input{margin:0;text-align:right}.dash{flex:none;width:56px;font-size:22px;color:var(--ink)}

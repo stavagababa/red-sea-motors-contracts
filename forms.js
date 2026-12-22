@@ -2,7 +2,7 @@
 var FORMS = {
   sale: { title: 'הסכם מכירת רכב', groups: [
     ['הרכב', [
-      { k: 'date', label: 'תאריך', type: 'date', now: 1 }, { k: 'plate', label: 'מספר רישוי', type: 'num' }, { k: 'model', label: 'דגם הרכב' },
+      { k: 'date', label: 'תאריך', type: 'date', now: 1 }, { k: 'plate', label: 'מספר רישוי', type: 'plate' }, { k: 'model', label: 'דגם הרכב' },
       { k: 'road', label: 'מועד עלייה לכביש', hint: 'למשל 03/2021' }, { k: 'km', label: 'ק"מ', type: 'num' }, { k: 'owners', label: 'בעלים קודמים', type: 'num' },
       { k: 'origin', label: 'מקור הרכב', hint: 'למשל ליסינג' }]],
     ['הקונה', [
@@ -14,7 +14,7 @@ var FORMS = {
   ] },
   disclosure: { title: 'טופס גילוי נאות', groups: [
     ['הרכב', [
-      { k: 'date', label: 'תאריך', type: 'date', now: 1 }, { k: 'plate', label: 'מספר רכב', type: 'num' }, { k: 'owners', label: 'מספר הבעלים הקודמים', type: 'num' }, { k: 'km', label: 'מספר הקילומטרים', type: 'num' },
+      { k: 'date', label: 'תאריך', type: 'date', now: 1 }, { k: 'plate', label: 'מספר רכב', type: 'plate' }, { k: 'owners', label: 'מספר הבעלים הקודמים', type: 'num' }, { k: 'km', label: 'מספר הקילומטרים', type: 'num' },
       { k: 'condition', label: 'מצב טכני ורשימת ליקויים מהותיים', type: 'area' }, { k: 'checkDate', label: 'טופס בדיקת הרכב מיום', type: 'date' }]],
     ['בעל הרכב, אם ידוע', [
       { k: 'holder', label: 'שם פרטי ומשפחה או תאגיד', opt: 1 }, { k: 'holderId', label: 'ת"ז או ח.פ', type: 'num', opt: 1 }]],
@@ -31,6 +31,8 @@ var OWNER = [
   { k: 'oBank', label: 'בנק' }, { k: 'oBranch', label: 'סניף', type: 'num' }, { k: 'oAcc', label: 'מספר חשבון', type: 'num' }
 ];
 function digits(s) { s = String(s).replace(/[,\s₪]/g, ''); return /^\d{1,9}$/.test(s) ? Number(s) : 0; }
+/** מוסיף מקפים למספר רכב שהוקלד בספרות בלבד. מקפים שהוקלדו ידנית לא משתנים. */
+function dashes(s) { return s.replace(/^(\d{2})(\d{3})(\d{2})$/, '$1-$2-$3').replace(/^(\d{3})(\d{2})(\d{3})$/, '$1-$2-$3'); }
 function commas(s) { var n = digits(s); return n ? String(n).replace(/\B(?=(\d{3})+$)/g, ',') : s; }
 /** מספר במילים, בלשון זכר (שקלים) */
 function words(n) {

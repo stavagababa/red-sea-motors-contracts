@@ -34,10 +34,17 @@ function field(f, value) {
   i.dataset.k = f.k; i.maxLength = t === 'area' ? 400 : 120;
   if (t === 'area') i.rows = 4; else i.type = t === 'date' || t === 'time' || t === 'tel' ? t : 'text';
   if (t === 'tel') i.dir = 'ltr';
-  if (t === 'num' || t === 'money') i.inputMode = 'numeric';
+  if (t === 'num' || t === 'money' || t === 'plate') i.inputMode = 'numeric';
   if (f.hint) i.placeholder = f.hint;
   if (value) i.value = value;
-  lab.append(i); return lab;
+  lab.append(i);
+  if (t === 'plate') { // במקלדת הספרות של אייפון אין מקף
+    var dash = act('–', function () { i.focus(); i.setRangeText('-', i.selectionStart, i.selectionEnd, 'end'); i.dispatchEvent(new Event('input')); }, 'dash');
+    dash.setAttribute('aria-label', 'הוספת מקף'); dash.addEventListener('pointerdown', function (e) { e.preventDefault(); }); // משאיר את המקלדת פתוחה
+    i.addEventListener('blur', function () { i.value = dashes(i.value.trim()); });
+    i.dir = 'ltr'; var wrap = el('span', 'with'); i.replaceWith(wrap); wrap.append(i, dash);
+  }
+  return lab;
 }
 var cur = '', memory = {}, batch = null, warned = false;
 Object.keys(FORMS).forEach(function (k) {
@@ -50,7 +57,7 @@ function openFill(k) {
     box.append(el('h2', '', g[0]));
     g[1].forEach(function (f) {
       var v = memory[f.k] || (!f.now ? '' : f.type === 'time' ? two(now.getHours()) + ':' + two(now.getMinutes()) : now.getFullYear() + '-' + two(now.getMonth() + 1) + '-' + two(now.getDate()));
-      var lab = field(f, v), i = lab.lastChild; box.append(lab);
+      var lab = field(f, v), i = lab.querySelector('input,textarea'); box.append(lab);
       i.addEventListener('input', function () { i.dataset.mine = i.value ? '1' : ''; warned = false; $('make').textContent = 'הכנת החוזה לשליחה'; auto(f.k); });
       if (f.type === 'money' || f.k === 'km') i.addEventListener('blur', function () { i.value = commas(i.value); });
     });
